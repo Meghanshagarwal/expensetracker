@@ -2,7 +2,7 @@
 
 import style from '@/components/LedgerSurfaces.module.css';
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   TrendingUp, Plus, Pencil, Trash2, Loader2, Calendar, User,
@@ -77,7 +77,22 @@ const emptyForm = () => ({
   notes: '',
 });
 
+function IpoDateField(props: React.InputHTMLAttributes<HTMLInputElement>) {
+  return <span className={style.dateControl}>
+    <span aria-hidden="true">{props.value ? formatIndiaDate(String(props.value)) : 'Select date'}</span>
+    <Calendar size={17} aria-hidden="true" />
+    <input {...props} onClick={event => {
+      try { event.currentTarget.showPicker?.(); } catch { /* Native tap still works. */ }
+    }} />
+  </span>;
+}
+
 export default function IpoPage() {
+  const [selected, setSelected] = useState<Ipo | null>(null);
+  const roadmap = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (selected) roadmap.current?.showModal();
+  }, [selected]);
   const [ipos, setIpos] = useState<Ipo[]>([]);
   const [presetIpos, setPresetIpos] = useState<PresetIpo[]>([]);
   const [schedules, setSchedules] = useState<IpoSchedule[]>([]);
@@ -498,12 +513,13 @@ export default function IpoPage() {
               return (
                 <div
                   key={ipo._id}
+                  onClick={event => { if (!(event.target as Element).closest("button, a")) setSelected(ipo); }}
                   className="rounded-2xl border border-white/[0.06] bg-[#151515] hover:bg-[#1A1A1A] transition-all p-4 sm:p-5"
                 >
                   <div className="flex flex-col sm:flex-row justify-between gap-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold text-white text-base truncate">{ipo.ipoName}</h3>
+                        <h3 className="font-semibold text-white text-base truncate"><button onClick={() => setSelected(ipo)} aria-label={`View roadmap for ${ipo.ipoName}`}>{ipo.ipoName} <span aria-hidden="true">›</span></button></h3>
                         <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border flex items-center gap-1 ${cls}`}>
                           <Icon className="h-3 w-3" />
                           {ipo.status}
@@ -662,6 +678,19 @@ export default function IpoPage() {
       </div>
 
       {/* Add / Edit Modal */}
+      <dialog ref={roadmap} className={style.roadmap} aria-labelledby="roadmap-title"
+        onClose={() => setSelected(null)} onClick={e => { if (e.target === e.currentTarget) roadmap.current?.close(); }}>
+        {selected && <div>
+          <button aria-label="Close roadmap" onClick={() => roadmap.current?.close()}><X size={20}/></button>
+          <small>IPO roadmap</small><h2 id="roadmap-title">{selected.ipoName}</h2>
+          <ol>
+            <li><strong>Applied</strong><p>{formatDate(selected.applyDate)} · {formatRupee(selected.amount)} · {selected.appliedFrom}</p></li>
+            <li><strong>{selected.status === 'Applied' ? 'Awaiting allotment' : selected.status}</strong><p>{formatIndiaDate(scheduleFor(selected).allotmentDate || '')}</p></li>
+            {selected.status === 'Allotted' && <li><strong>Listing</strong><p>{formatIndiaDate(scheduleFor(selected).listingDate || '')}</p></li>}
+            {selected.status === 'Not Allotted' && <li><strong>Refund</strong><p>{formatRupee(selected.returnAmount)}</p></li>}
+          </ol>
+        </div>}
+      </dialog>
       <AnimatePresence>
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4">
@@ -722,7 +751,7 @@ export default function IpoPage() {
                 {editingIpo && !resultOnly && (
                   <section className={style.ipoSection}>
                     <h4 className="flex items-center gap-2"><LockKeyhole size={15} aria-hidden="true" /> Application locked</h4>
-                    <p className="text-sm">{editingIpo.ipoName}</p>
+                    <p className="text-2xl font-semibold tracking-tight">{editingIpo.ipoName}</p>
                     <dl className={style.ipoLockedDetails}>
                       <div><dt>Lots</dt><dd>{editingIpo.lots}</dd></div>
                       <div><dt>Amount</dt><dd>{formatRupee(editingIpo.amount)}</dd></div>
@@ -912,7 +941,7 @@ export default function IpoPage() {
                           <div className="flex items-end gap-3">
                             {row.from && <div>
                               <label htmlFor={`funding-date-${i}`}>Taken on</label>
-                              <input id={`funding-date-${i}`} type="date" value={row.date}
+                              <IpoDateField id={`funding-date-${i}`} type="date" value={row.date}
                                 onChange={e => updateContribution(i, 'date', e.target.value)} />
                             </div>}
                             <button type="button" onClick={() => removeContribution(i)}
@@ -950,12 +979,12 @@ export default function IpoPage() {
                 <div className={style.ipoFieldGrid}>
                   {!editingId && <div>
                     <label htmlFor="ipo-apply-date">Application date</label>
-                    <input id="ipo-apply-date" type="date" required value={form.applyDate}
+                    <IpoDateField id="ipo-apply-date" type="date" required value={form.applyDate}
                       onChange={e => setForm(f => ({ ...f, applyDate: e.target.value }))} />
                   </div>}
                   <div>
                     <label htmlFor="ipo-allotment-date">Allotment date</label>
-                    <input id="ipo-allotment-date" type="date" value={form.allotmentDate}
+                    <IpoDateField id="ipo-allotment-date" type="date" value={form.allotmentDate}
                       onChange={e => setForm(f => ({ ...f, allotmentDate: e.target.value }))} />
                   </div>
                 </div>
@@ -996,7 +1025,7 @@ export default function IpoPage() {
                           </div>
                           <div>
                             <label htmlFor="ipo-listing-date">Listing date</label>
-                            <input id="ipo-listing-date" type="date" value={form.listingDate}
+                            <IpoDateField id="ipo-listing-date" type="date" value={form.listingDate}
                               onChange={e => setForm(f => ({ ...f, listingDate: e.target.value }))} />
                           </div>
                         </div>
@@ -1065,7 +1094,7 @@ export default function IpoPage() {
                                   </div>
                                   <div>
                                     <label htmlFor={`ipo-return-date-${i}`}>Repayment date</label>
-                                    <input id={`ipo-return-date-${i}`} type="date" max={todayStr()} value={date}
+                                    <IpoDateField id={`ipo-return-date-${i}`} type="date" max={todayStr()} value={date}
                                       onChange={e => updateRepayment(i, { paymentDate: e.target.value })} />
                                   </div>
                                 </div>

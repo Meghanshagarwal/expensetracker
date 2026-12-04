@@ -302,3 +302,22 @@ p.ipoSettlement, .ipoProfitLine { display: flex; justify-content: space-between;
   .sub { font-size:.8rem; }
   .page input:not([type="checkbox"]):not([type="radio"]),.page select,.sheet input,.sheet select,.sheet textarea,.tableTools input,.filters select { font-size:16px; min-width:0; }
 }
+
+.dateControl { position:relative; display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:46px; padding:0 14px; border:1px solid #45564a; border-radius:12px; background:#121a15; font-size:.9rem; }
+.dateControl svg { flex:none; color:#bad8a9; }
+.dateControl:focus-within { outline:2px solid #bdff82; }
+.dateControl input { position:absolute; inset:0; height:100%; opacity:0; cursor:pointer; }
+.ipoSheetHead { background:linear-gradient(115deg,#263b2c,#18221c); }
+.ipoFieldGrid > div:only-child { grid-column:1/-1; }
+.ipoLockedDetails { background:linear-gradient(120deg,#263c2b,#17251c); border-color:#486348; }
+.roadmap { width:min(92vw,28rem); max-height:85dvh; border:1px solid #425a46; border-radius:24px; background:#18241c; color:#edf4e9; padding:0; }
+.roadmap::backdrop { background:#080e0bd9; }
+.roadmap > div { padding:24px; }
+.roadmap button { float:right; padding:10px; }
+.roadmap small { color:#bcdfa8; }
+.roadmap h2 { font-size:1.5rem; font-weight:600; }
+.roadmap ol { margin:24px 0 0 7px; }
+.roadmap li { position:relative; padding:0 0 22px 22px; border-left:2px solid #546f50; }
+.roadmap li:last-child { border-color:transparent; padding-bottom:0; }
+.roadmap li::before { content:""; position:absolute; left:-6px; top:6px; width:10px; height:10px; border-radius:50%; background:#bcf391; box-shadow:0 0 0 4px #273f2b; }
+.roadmap p { color:#b7c5b6; font-size:.87rem; margin-top:4px; }
