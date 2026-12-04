@@ -519,7 +519,7 @@ export default function IpoPage() {
                   <div className="flex flex-col sm:flex-row justify-between gap-4">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-semibold text-white text-base truncate"><button onClick={() => setSelected(ipo)} aria-label={`View roadmap for ${ipo.ipoName}`}>{ipo.ipoName} <span aria-hidden="true">›</span></button></h3>
+                        <h3 className="font-semibold text-white text-base truncate"><button onClick={() => setSelected(ipo)} aria-label={`View roadmap for ${ipo.ipoName}`}>{ipo.ipoName} <span aria-hidden="true">â€º</span></button></h3>
                         <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border flex items-center gap-1 ${cls}`}>
                           <Icon className="h-3 w-3" />
                           {ipo.status}
@@ -684,7 +684,7 @@ export default function IpoPage() {
           <button aria-label="Close roadmap" onClick={() => roadmap.current?.close()}><X size={20}/></button>
           <small>IPO roadmap</small><h2 id="roadmap-title">{selected.ipoName}</h2>
           <ol>
-            <li><strong>Applied</strong><p>{formatDate(selected.applyDate)} · {formatRupee(selected.amount)} · {selected.appliedFrom}</p></li>
+            <li><strong>Applied</strong><p>{formatDate(selected.applyDate)} Â· {formatRupee(selected.amount)} Â· {selected.appliedFrom}</p></li>
             <li><strong>{selected.status === 'Applied' ? 'Awaiting allotment' : selected.status}</strong><p>{formatIndiaDate(scheduleFor(selected).allotmentDate || '')}</p></li>
             {selected.status === 'Allotted' && <li><strong>Listing</strong><p>{formatIndiaDate(scheduleFor(selected).listingDate || '')}</p></li>}
             {selected.status === 'Not Allotted' && <li><strong>Refund</strong><p>{formatRupee(selected.returnAmount)}</p></li>}
