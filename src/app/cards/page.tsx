@@ -70,9 +70,7 @@ export default function CardsPage() {
   const { isOnline, fetchAndCacheData, addCardOffline } = useOfflineSync();
 
   const loadData = useCallback(async () => {
-    const localExp = await getLocalExpenses();
-    const localPer = await getLocalPersons();
-    const localCards = await getLocalCards();
+    const [localExp, localPer, localCards] = await Promise.all([getLocalExpenses(), getLocalPersons(), getLocalCards()]);
     setExpenses(localExp);
     setPersons(localPer);
     setCards(localCards);
@@ -80,9 +78,7 @@ export default function CardsPage() {
     if (navigator.onLine) {
       try {
         await fetchAndCacheData();
-        const updatedExp = await getLocalExpenses();
-        const updatedPer = await getLocalPersons();
-        const updatedCards = await getLocalCards();
+        const [updatedExp, updatedPer, updatedCards] = await Promise.all([getLocalExpenses(), getLocalPersons(), getLocalCards()]);
         setExpenses(updatedExp);
         setPersons(updatedPer);
         setCards(updatedCards);

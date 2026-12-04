@@ -38,15 +38,20 @@ export async function getLocalExpenses() {
   return db.getAll('expenses');
 }
 
-export async function saveLocalExpenses(expenses: any[]) {
+async function replaceCache(storeName: 'expenses' | 'persons' | 'cards', records: any[]) {
   const db = await getDB();
   if (!db) return;
-  const tx = db.transaction('expenses', 'readwrite');
-  await tx.objectStore('expenses').clear();
-  for (const exp of expenses) {
-    await tx.objectStore('expenses').put(exp);
+  if (!Array.isArray(records) || records.some(record => !record?._id)) {
+    throw new Error('Cannot cache records without IDs');
   }
-  await tx.done;
+  const tx = db.transaction(storeName, 'readwrite');
+  const store = tx.objectStore(storeName);
+  // IndexedDB runs requests in queue order within this transaction.
+  await Promise.all([store.clear(), ...records.map(record => store.put(record)), tx.done]);
+}
+
+export async function saveLocalExpenses(expenses: any[]) {
+  await replaceCache('expenses', expenses);
 }
 
 export async function getLocalPersons() {
@@ -56,14 +61,7 @@ export async function getLocalPersons() {
 }
 
 export async function saveLocalPersons(persons: any[]) {
-  const db = await getDB();
-  if (!db) return;
-  const tx = db.transaction('persons', 'readwrite');
-  await tx.objectStore('persons').clear();
-  for (const p of persons) {
-    await tx.objectStore('persons').put(p);
-  }
-  await tx.done;
+  await replaceCache('persons', persons);
 }
 
 export async function getSyncQueue() {
@@ -108,12 +106,5 @@ export async function getLocalCards() {
 }
 
 export async function saveLocalCards(cards: any[]) {
-  const db = await getDB();
-  if (!db) return;
-  const tx = db.transaction('cards', 'readwrite');
-  await tx.objectStore('cards').clear();
-  for (const c of cards) {
-    await tx.objectStore('cards').put(c);
-  }
-  await tx.done;
+  await replaceCache('cards', cards);
 }

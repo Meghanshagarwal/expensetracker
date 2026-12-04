@@ -47,15 +47,13 @@ export default function DashboardPage() {
   } = useOfflineSync();
 
   const loadData = useCallback(async () => {
-    const localExp = await getLocalExpenses();
-    const localPer = await getLocalPersons();
+    const [localExp, localPer] = await Promise.all([getLocalExpenses(), getLocalPersons()]);
     setExpenses(localExp);
     setPersons(localPer);
 
     if (navigator.onLine) {
       await fetchAndCacheData();
-      const updatedExp = await getLocalExpenses();
-      const updatedPer = await getLocalPersons();
+      const [updatedExp, updatedPer] = await Promise.all([getLocalExpenses(), getLocalPersons()]);
       setExpenses(updatedExp);
       setPersons(updatedPer);
     }

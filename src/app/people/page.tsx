@@ -53,16 +53,14 @@ export default function PeoplePage() {
   } = useOfflineSync();
 
   const loadData = useCallback(async () => {
-    const localPer = await getLocalPersons();
-    const localExp = await getLocalExpenses();
+    const [localPer, localExp] = await Promise.all([getLocalPersons(), getLocalExpenses()]);
     setPersons(localPer);
     setExpenses(localExp);
 
     if (navigator.onLine) {
       try {
         await fetchAndCacheData();
-        const updatedPer = await getLocalPersons();
-        const updatedExp = await getLocalExpenses();
+        const [updatedPer, updatedExp] = await Promise.all([getLocalPersons(), getLocalExpenses()]);
         setPersons(updatedPer);
         setExpenses(updatedExp);
       } catch (err) {
