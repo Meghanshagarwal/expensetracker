@@ -95,14 +95,13 @@ export function useOfflineSync() {
 
     if (navigator.onLine) {
       triggerSync();
-      fetchAndCacheData();
     }
 
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
     };
-  }, [triggerSync, fetchAndCacheData]);
+  }, [triggerSync]);
 
   // Offline wrapper for adding expense
   const addExpenseOffline = async (expenseData: Omit<Expense, '_id' | 'createdAt'>) => {

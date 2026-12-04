@@ -1,6 +1,3 @@
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
-import * as XLSX from 'xlsx';
 import { Expense, Person } from '@/types';
 
 // Helper to format date
@@ -54,7 +51,8 @@ export const exportToCSV = (expenses: Expense[], persons: Person[]) => {
   document.body.removeChild(link);
 };
 
-export const exportToExcel = (expenses: Expense[], persons: Person[]) => {
+export const exportToExcel = async (expenses: Expense[], persons: Person[]) => {
+  const XLSX = await import('xlsx');
   const personMap = new Map(persons.map(p => [p._id, p.name]));
   const data = expenses.map(exp => ({
     Date: formatDate(exp.date),
@@ -79,7 +77,8 @@ export const exportToExcel = (expenses: Expense[], persons: Person[]) => {
   XLSX.writeFile(workbook, `Expense_Report_${Date.now()}.xlsx`);
 };
 
-export const exportToPDF = (expenses: Expense[], persons: Person[]) => {
+export const exportToPDF = async (expenses: Expense[], persons: Person[]) => {
+  const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const personMap = new Map(persons.map(p => [p._id, p.name]));
   const doc = new jsPDF() as any;
 
@@ -113,7 +112,7 @@ export const exportToPDF = (expenses: Expense[], persons: Person[]) => {
     exp.paymentMethod,
   ]);
 
-  doc.autoTable({
+  autoTable(doc, {
     startY: 50,
     head: [tableColumn],
     body: tableRows,
